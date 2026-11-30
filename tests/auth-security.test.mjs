@@ -24,7 +24,7 @@ async function token(payload = claims(), header = { alg: 'RS256', kid: jwk.kid }
 function loadAuth(fetcher = async () => Response.json({ keys: [jwk] }), clock = Date) {
   const exports = {}
   vm.runInNewContext(compiled, {
-    exports, crypto, Request, Response, URL, URLSearchParams, TextEncoder, TextDecoder,
+    exports, crypto, Request, Response, Headers, URL, URLSearchParams, TextEncoder, TextDecoder,
     Uint8Array, atob, btoa, AbortSignal, Date: clock, fetch: fetcher,
     Netlify: { env: { get: (name) => ({ AUTH0_DOMAIN: domain, AUTH0_CLIENT_ID: clientId })[name] } },
   })
@@ -274,4 +274,31 @@ test('profile endpoint only exposes https avatar URLs', async () => {
   const validResponse = await auth(request('/auth/me'), context({ pb_session: validSession }))
   assert.equal(validResponse.status, 200)
   assert.equal((await validResponse.json()).picture, 'https://cdn.auth0.example/avatar.png')
+})
+
+test('edge auth responses include security headers and HTML nonce rewriting strips stale framing headers', async () => {
+  const auth = loadAuth()
+  const unauthMe = await auth(request('/auth/me'), context())
+  assert.equal(unauthMe.status, 401)
+  assert.equal(unauthMe.headers.get('x-frame-options'), 'DENY')
+  assert.equal(unauthMe.headers.get('x-content-type-options'), 'nosniff')
+  assert.equal(unauthMe.headers.get('referrer-policy'), 'no-referrer')
+  assert.equal(unauthMe.headers.get('strict-transport-security'), 'max-age=31536000; includeSubDomains')
+  assert.equal(unauthMe.headers.get('content-security-policy'), "default-src 'none'; frame-ancestors 'none'")
+
+  const ctx = context({ pb_session: await token() })
+  ctx.next = async function () {
+    this.passed = true
+    return new Response('<main>ok</main><script>window.ok=1</script>', {
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'content-length': '43',
+        'content-encoding': 'gzip',
+      },
+    })
+  }
+  const htmlResponse = await auth(request('/'), ctx)
+  assert.equal(htmlResponse.headers.get('content-length'), null)
+  assert.equal(htmlResponse.headers.get('content-encoding'), null)
+  assert.match(await htmlResponse.text(), /<script nonce="[A-Za-z0-9_-]+">window\.ok=1<\/script>/)
 })

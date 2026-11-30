@@ -210,40 +210,57 @@ function clearFlowCookies(context: Context, secure: boolean) {
   }
 }
 
-function redirect(location: string): Response {
+function edgeSecurityHeaders(secure: boolean): Record<string, string> {
+  return {
+    'cache-control': 'no-store',
+    'referrer-policy': 'no-referrer',
+    'x-content-type-options': 'nosniff',
+    'x-frame-options': 'DENY',
+    'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+    ...(secure ? { 'strict-transport-security': 'max-age=31536000; includeSubDomains' } : {}),
+  }
+}
+
+function redirect(location: string, secure: boolean): Response {
   return new Response(null, {
     status: 302,
-    headers: { location, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' },
+    headers: { location, ...edgeSecurityHeaders(secure) },
   })
 }
 
-function plainResponse(message: string, status: number, headers?: Record<string, string>): Response {
+function plainResponse(message: string, status: number, secure: boolean, headers?: Record<string, string>): Response {
   return new Response(message, {
     status,
     headers: {
       'content-type': 'text/plain; charset=utf-8',
-      'cache-control': 'no-store',
-      'referrer-policy': 'no-referrer',
-      'x-content-type-options': 'nosniff',
+      ...edgeSecurityHeaders(secure),
       ...headers,
     },
   })
 }
 
 async function secureProtectedResponse(response: Response): Promise<Response> {
-  const nonce = randomToken(16)
   const contentType = response.headers.get('content-type') ?? ''
   if (contentType.includes('text/html')) {
+    const nonce = randomToken(16)
     const body = await response.text()
-    response = new Response(body.replace(/<script(?=[\s>])/gi, `<script nonce="${nonce}"`), {
+    const headers = new Headers(response.headers)
+    // Removing stale framing headers prevents truncation/corruption after rewriting HTML.
+    headers.delete('content-length')
+    headers.delete('content-encoding')
+    headers.set(
+      'content-security-policy',
+      `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'`,
+    )
+    return new Response(body.replace(/<script(?=[\s>])/gi, `<script nonce="${nonce}"`), {
       status: response.status,
       statusText: response.statusText,
-      headers: response.headers,
+      headers,
     })
   }
   response.headers.set(
     'content-security-policy',
-    `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'`,
+    "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'",
   )
   return response
 }
@@ -258,6 +275,7 @@ export default async (request: Request, context: Context) => {
     return plainResponse(
       'Auth0 is not configured. Set AUTH0_DOMAIN and AUTH0_CLIENT_ID for this site, then redeploy.',
       503,
+      secure,
     )
   }
 
@@ -266,7 +284,7 @@ export default async (request: Request, context: Context) => {
   // This app does not define TanStack server functions. Keep the framework's
   // server-function route disabled even if a server handler is added later.
   if (url.pathname === SERVER_FN_PATH || url.pathname.startsWith(`${SERVER_FN_PATH}/`)) {
-    return plainResponse('Not found', 404)
+    return plainResponse('Not found', 404, secure)
   }
 
   // ---- Start a login ----
@@ -291,7 +309,7 @@ export default async (request: Request, context: Context) => {
     authorize.searchParams.set('nonce', nonce)
     authorize.searchParams.set('code_challenge', await pkceChallenge(verifier))
     authorize.searchParams.set('code_challenge_method', 'S256')
-    return redirect(authorize.toString())
+    return redirect(authorize.toString(), secure)
   }
 
   // ---- Finish a login ----
@@ -301,7 +319,7 @@ export default async (request: Request, context: Context) => {
 
     // Only the matching callback may complete or clear the pending flow.
     if (!expectedState || returnedState !== expectedState) {
-      return plainResponse('Sign-in failed. Return to the home page to try again.', 401)
+      return plainResponse('Sign-in failed. Return to the home page to try again.', 401, secure)
     }
 
     const code = url.searchParams.get('code')
@@ -309,7 +327,7 @@ export default async (request: Request, context: Context) => {
     const nonce = context.cookies.get(NONCE_COOKIE)
     if (!code || !verifier || !nonce || url.searchParams.has('error')) {
       clearFlowCookies(context, secure)
-      return plainResponse('Sign-in failed. Return to the home page to try again.', 401)
+      return plainResponse('Sign-in failed. Return to the home page to try again.', 401, secure)
     }
 
     let idToken: string | null = null
@@ -335,13 +353,13 @@ export default async (request: Request, context: Context) => {
     }
     if (!idToken) {
       clearFlowCookies(context, secure)
-      return plainResponse('Sign-in failed: could not exchange the authorization code.', 401)
+      return plainResponse('Sign-in failed: could not exchange the authorization code.', 401, secure)
     }
 
     const claims = await verifyIdToken(idToken, domain, clientId, nonce)
     if (!claims) {
       clearFlowCookies(context, secure)
-      return plainResponse('Sign-in failed: the identity token did not verify.', 401)
+      return plainResponse('Sign-in failed: the identity token did not verify.', 401, secure)
     }
 
     const returnTo = safeReturnPath(context.cookies.get(RETURN_COOKIE), url.origin)
@@ -356,16 +374,16 @@ export default async (request: Request, context: Context) => {
       // Outlive the token by nothing: expiry is re-checked on every request.
       maxAge: Math.max(0, (claims.exp ?? 0) - Math.floor(Date.now() / 1000)),
     })
-    return redirect(returnTo)
+    return redirect(returnTo, secure)
   }
 
   // ---- Log out ----
   if (url.pathname === LOGOUT_PATH) {
     if (request.method !== 'POST') {
-      return plainResponse('Method not allowed', 405, { allow: 'POST' })
+      return plainResponse('Method not allowed', 405, secure, { allow: 'POST' })
     }
     if (request.headers.get('origin') !== url.origin) {
-      return plainResponse('Forbidden', 403)
+      return plainResponse('Forbidden', 403, secure)
     }
 
     context.cookies.set({
@@ -380,7 +398,7 @@ export default async (request: Request, context: Context) => {
     const logout = new URL(`https://${domain}/v2/logout`)
     logout.searchParams.set('client_id', clientId)
     logout.searchParams.set('returnTo', url.origin)
-    return plainResponse(logout.toString(), 200)
+    return plainResponse(logout.toString(), 200, secure)
   }
 
   // ---- Everything below here requires a valid session ----
@@ -391,7 +409,7 @@ export default async (request: Request, context: Context) => {
     if (!session) {
       return new Response(JSON.stringify({ authenticated: false }), {
         status: 401,
-        headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+        headers: { 'content-type': 'application/json', ...edgeSecurityHeaders(secure) },
       })
     }
     return new Response(
@@ -401,7 +419,13 @@ export default async (request: Request, context: Context) => {
         email: session.email ?? null,
         picture: safePictureUrl(session.picture),
       }),
-      { headers: { 'content-type': 'application/json', 'cache-control': 'no-store, private' } },
+      {
+        headers: {
+          'content-type': 'application/json',
+          ...edgeSecurityHeaders(secure),
+          'cache-control': 'no-store, private',
+        },
+      },
     )
   }
 
@@ -411,10 +435,10 @@ export default async (request: Request, context: Context) => {
     // would just produce a confusing parse error in the browser.
     const wantsHtml = request.headers.get('accept')?.includes('text/html')
     if (!wantsHtml) {
-      return plainResponse('Unauthorized', 401)
+      return plainResponse('Unauthorized', 401, secure)
     }
     const target = `${LOGIN_PATH}?returnTo=${encodeURIComponent(url.pathname + url.search)}`
-    return redirect(target)
+    return redirect(target, secure)
   }
 
   // Recheck authentication on subsequent visits instead of allowing a cached
