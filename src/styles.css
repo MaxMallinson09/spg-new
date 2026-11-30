@@ -280,13 +280,84 @@ summary:focus-visible,
   text-align: center;
 }
 
+.pw-display__copy-zone {
+  max-width: 100%;
+  border-radius: 0.45rem;
+  padding: 0.1rem 0.35rem;
+}
+
+.pw-display__copy-zone--clickable {
+  cursor: pointer;
+}
+
+.pw-display__copy-zone--clickable:hover {
+  outline: 1px dashed var(--pw-password-meta, var(--pw-border-hover));
+  outline-offset: 2px;
+}
+
 .pw-display__reading {
   display: grid;
-  gap: 0.25rem;
+  justify-items: center;
+  gap: 0.4rem;
   width: 100%;
   padding-top: 0.6rem;
   border-top: 1px solid var(--pw-password-border, var(--pw-border));
   text-align: center;
+}
+
+.pw-phonetic-toggle {
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--pw-password-color, var(--pw-ink));
+  background: transparent;
+  border: 1px solid var(--pw-password-border, var(--pw-border));
+  border-radius: 9999px;
+  padding: 0.3rem 0.75rem;
+  min-height: 2.1rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.pw-phonetic-toggle:hover {
+  border-color: var(--pw-password-color, var(--pw-border-hover));
+}
+
+.pw-phonetic-toggle:focus-visible {
+  outline: 2px solid var(--pw-password-color, var(--pw-primary));
+  outline-offset: 2px;
+}
+
+.pw-phonetic-list {
+  width: 100%;
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px solid var(--pw-password-border, var(--pw-border));
+  display: grid;
+  gap: 0.35rem;
+  text-align: left;
+}
+
+.pw-phonetic-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.pw-phonetic-item__part {
+  font-family: "Atkinson Hyperlegible Mono", ui-monospace, "SFMono-Regular",
+    Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-weight: 700;
+  color: var(--pw-password-color, var(--pw-ink));
+  min-width: 3.4rem;
+}
+
+.pw-phonetic-item__spelled {
+  margin: 0;
+  color: var(--pw-password-meta, var(--pw-muted));
 }
 
 .pw-actions {
@@ -294,6 +365,67 @@ summary:focus-visible,
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 1.75rem;
+}
+
+.pw-utility-row {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pw-shortcuts-hint {
+  font-size: 0.75rem;
+  color: var(--pw-muted);
+}
+
+.pw-shortcuts-hint kbd {
+  display: inline-block;
+  padding: 0.05rem 0.35rem;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--pw-ink);
+  background: var(--pw-surface-muted);
+  border: 1px solid var(--pw-border);
+  border-radius: 0.3rem;
+}
+
+.pw-utility-btn {
+  margin-left: auto;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--pw-muted);
+  background: transparent;
+  border: 1px solid var(--pw-border);
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.65rem;
+  min-height: 2.1rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pw-utility-btn:hover,
+.pw-utility-btn--active {
+  color: var(--pw-ink);
+  border-color: var(--pw-border-hover);
+  background: var(--pw-surface-muted);
+}
+
+@media (max-width: 480px), (hover: none) {
+  .pw-shortcuts-hint {
+    display: none;
+  }
+
+  .pw-utility-row {
+    justify-content: center;
+  }
+
+  .pw-utility-btn {
+    margin-left: 0;
+  }
 }
 
 .pw-copy-feedback {
