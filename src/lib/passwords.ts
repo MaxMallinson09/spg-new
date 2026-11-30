@@ -56,6 +56,13 @@ const SPOKEN_SYMBOLS = new Map([
 const SPOKEN_DIGITS = [
   'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
 ]
+const NATO_ALPHABET: Record<string, string> = {
+  a: 'Alpha', b: 'Bravo', c: 'Charlie', d: 'Delta', e: 'Echo', f: 'Foxtrot',
+  g: 'Golf', h: 'Hotel', i: 'India', j: 'Juliet', k: 'Kilo', l: 'Lima',
+  m: 'Mike', n: 'November', o: 'Oscar', p: 'Papa', q: 'Quebec', r: 'Romeo',
+  s: 'Sierra', t: 'Tango', u: 'Uniform', v: 'Victor', w: 'Whiskey', x: 'X-ray',
+  y: 'Yankee', z: 'Zulu',
+}
 
 // Advanced mode: the user picks the length, so these only bound the slider.
 // 'I' / 'l' / '1' / 'O' / '0' are kept in: advanced passwords are meant to be
@@ -105,6 +112,11 @@ export type GeneratedPassword = {
   parts?: string[]
 }
 
+export type PhoneticPart = {
+  label: string
+  spelled: string
+}
+
 /** Two distinct words, three random digits in either position, then a symbol. */
 export function generateSimplePassword(): GeneratedPassword {
   const firstIndex = randomInt(WORDS.length)
@@ -138,6 +150,33 @@ export function formatSimplePasswordReading({ password, parts }: GeneratedPasswo
   })
 
   return [`${firstWord} (capital ${firstWord[0]})`, ...spokenParts].join(' · ')
+}
+
+function capitalize(text: string): string {
+  return text ? `${text[0].toUpperCase()}${text.slice(1)}` : text
+}
+
+/** Spell each part of a Standard-mode password using the NATO phonetic alphabet. */
+export function formatSimplePasswordPhonetic({ password, parts }: GeneratedPassword): PhoneticPart[] | null {
+  if (!parts?.[0] || parts.join('') !== password) return null
+
+  return parts.map((part, index) => {
+    if (/^\d{3}$/.test(part)) {
+      return {
+        label: part,
+        spelled: Array.from(part, (digit) => capitalize(SPOKEN_DIGITS[Number(digit)])).join(' · '),
+      }
+    }
+    const symbolName = SPOKEN_SYMBOLS.get(part)
+    if (symbolName) {
+      return { label: part, spelled: capitalize(symbolName) }
+    }
+    const letters = Array.from(part, (char, charIndex) => {
+      const nato = NATO_ALPHABET[char.toLowerCase()] ?? char
+      return index === 0 && charIndex === 0 ? `Capital ${nato}` : nato
+    })
+    return { label: part, spelled: letters.join(' · ') }
+  })
 }
 
 export function generatePassword(): string {

@@ -264,6 +264,8 @@
   .pw-accessibility__setting select,
   .pw-accessibility__reset,
   .pw-btn,
+  .pw-phonetic-toggle,
+  .pw-utility-btn,
   .pw-switch,
   .pw-display {
     box-shadow: none;

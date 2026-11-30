@@ -1,4 +1,19 @@
-# Security review — 24 October 2026
+# Security review
+
+## Update — 30 November 2026 (`v3.4.2` – `v3.5.0`)
+
+Follow-up security hardening applied after `3.3.1`:
+
+| Release | Finding / improvement | Fix |
+| --- | --- | --- |
+| `3.4.2` | Auth flow disruption, logout CSRF, and unused build dependencies | Verify `pb_state` before clearing login cookies in `/auth/callback`, stop reflecting `error_description`, require same-origin `POST` on `/auth/logout`, add `Referrer-Policy: no-referrer` and `X-Content-Type-Options: nosniff`, and remove unused `@netlify/vite-plugin-tanstack-start` and `rimraf`. |
+| PR #37 | Inline script CSP, HSTS, and OIDC replay protection | Remove `'unsafe-inline'` from `script-src` in `netlify.toml`, inject per-response CSP script nonces in `netlify/edge-functions/auth.ts`, add `Strict-Transport-Security: max-age=31536000; includeSubDomains`, and enforce OIDC `nonce` (`pb_nonce` cookie + `claims.nonce`). |
+| `3.4.3` | RNG failure safe-stop and avatar URL privacy | Explicitly check `crypto.getRandomValues` availability in `src/lib/passwords.ts`, clear any previous password and disable Copy in `PasswordGenerator.tsx` if RNG fails, restrict `/auth/me` avatar URLs to `https:`, and add `referrerPolicy="no-referrer"` on the avatar image. |
+| `3.5.0` | Vite dev-server RCE (`GHSA-p4f5-76q4-ffq7`), React version-range advisory (`CVE-2026-126187`), edge response headers, and CI checks | Upgrade `vite` to `7.3.8` and `react`/`react-dom` to `19.3.1`, apply HSTS/CSP/framing headers to all direct edge auth responses, strip stale `content-length`/`content-encoding` when rewriting HTML for CSP nonces, add a one-click **Clear clipboard** option, and add `.github/workflows/ci.yml` to run tests, build, type-check, and `pnpm audit` on every PR. |
+
+---
+
+## Initial security review — 24 October 2026 (`v3.3.1`)
 
 Release: **3.3.1**. Reviewed main commit `de5df4c4c94b876ab974dca0fcc351601109eb22` (3.3.0), confirmed as the published Netlify production commit. Changes are prepared for PR review, not merged or published to production.
 

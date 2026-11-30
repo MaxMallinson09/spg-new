@@ -81,9 +81,36 @@ test('the reading guide preserves both number positions and says each digit and 
 })
 
 test('the reading guide requires metadata for the current password', () => {
-  const { formatSimplePasswordReading } = loadGenerator()
+  const { formatSimplePasswordReading, formatSimplePasswordPhonetic } = loadGenerator()
   assert.equal(formatSimplePasswordReading({ password: 'aB1cD2eF3!' }), null)
   assert.equal(formatSimplePasswordReading({ password: 'Album007amber!', parts: ['Apple', '042', 'book', '?'] }), null)
+  assert.equal(formatSimplePasswordPhonetic({ password: 'aB1cD2eF3!' }), null)
+  assert.equal(formatSimplePasswordPhonetic({ password: 'Album007amber!', parts: ['Apple', '042', 'book', '?'] }), null)
+})
+
+test('NATO phonetic spelling preserves word boundaries, leading zeros, capital letter and symbols', () => {
+  const middle = loadGenerator(scripted([0, 0, 7, 0, 0])).generateSimplePassword()
+  const { formatSimplePasswordPhonetic } = loadGenerator()
+  assert.deepEqual(
+    Array.from(formatSimplePasswordPhonetic(middle), (item) => ({ ...item })),
+    [
+      { label: 'Album', spelled: 'Capital Alpha · Lima · Bravo · Uniform · Mike' },
+      { label: '007', spelled: 'Zero · Zero · Seven' },
+      { label: 'amber', spelled: 'Alpha · Mike · Bravo · Echo · Romeo' },
+      { label: '!', spelled: 'Exclamation mark' },
+    ],
+  )
+
+  const trailing = loadGenerator(scripted([0, 0, 42, 1, 2])).generateSimplePassword()
+  assert.deepEqual(
+    Array.from(formatSimplePasswordPhonetic(trailing), (item) => ({ ...item })),
+    [
+      { label: 'Album', spelled: 'Capital Alpha · Lima · Bravo · Uniform · Mike' },
+      { label: 'amber', spelled: 'Alpha · Mike · Bravo · Echo · Romeo' },
+      { label: '042', spelled: 'Zero · Four · Two' },
+      { label: '?', spelled: 'Question mark' },
+    ],
+  )
 })
 
 test('cryptographic samples preserve two words, three digits and both layouts', () => {
