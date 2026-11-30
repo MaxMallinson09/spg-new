@@ -63,9 +63,25 @@ export default function PasswordGenerator() {
   }, [createPassword])
 
   useEffect(() => {
-    setNow(new Date())
-    const id = window.setInterval(() => setNow(new Date()), 1000)
-    return () => window.clearInterval(id)
+    let timer = 0
+    const syncClock = () => {
+      const current = new Date()
+      setNow(current)
+      window.clearTimeout(timer)
+      // Align every tick to just past the next wall-clock second boundary so
+      // the taskbar stays in sync with the OS clock instead of drifting behind.
+      timer = window.setTimeout(syncClock, 1000 - current.getMilliseconds() + 5)
+    }
+    syncClock()
+    window.addEventListener('focus', syncClock)
+    window.addEventListener('pageshow', syncClock)
+    document.addEventListener('visibilitychange', syncClock)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('focus', syncClock)
+      window.removeEventListener('pageshow', syncClock)
+      document.removeEventListener('visibilitychange', syncClock)
+    }
   }, [])
 
   const regenerate = useCallback(() => {
