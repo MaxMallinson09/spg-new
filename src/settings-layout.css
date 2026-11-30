@@ -178,8 +178,8 @@
    fixed toolbar to stretch across the viewport. */
 @media (min-width: 641px) {
   .pw-page {
-    padding-top: 6rem;
-    padding-bottom: 1.5rem;
+    padding-top: 4.5rem;
+    padding-bottom: 1.25rem;
   }
 
   .pw-taskbar {
