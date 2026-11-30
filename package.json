@@ -1,6 +1,6 @@
 {
   "name": "password-builder",
-  "version": "3.4.3",
+  "version": "3.4.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,8 +16,8 @@
     "@tanstack/router-plugin": "1.168.42",
     "@tanstack/store": "0.10.0",
     "lucide-react": "0.576.0",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tailwindcss": "4.2.2",
     "vite-tsconfig-paths": "6.1.1"
   },
@@ -25,12 +25,12 @@
     "@netlify/edge-functions": "2.11.1",
     "@tailwindcss/vite": "4.2.2",
     "@types/node": "22.20.1",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "5.2.0",
     "lucide-react": "0.576.0",
     "tailwindcss": "4.2.2",
     "typescript": "5.9.3",
-    "vite": "7.3.7"
+    "vite": "7.3.8"
   }
 }
