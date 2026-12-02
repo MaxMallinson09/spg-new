@@ -2,11 +2,11 @@ import type { CSSProperties } from 'react'
 
 // Fixed positions and timing keep SSR deterministic. Snow is decorative and
 // uses no password randomness, timers, canvas or external assets.
-const FLAKES = Array.from({ length: 24 }, (_, index) => ({
-  x: `${2 + index * 4.1}%`,
-  size: `${0.55 + (index % 4) * 0.15}rem`,
-  duration: `${15 + (index % 6) * 2}s`,
-  delay: `${-index * 1.9}s`,
+const FLAKES = Array.from({ length: 40 }, (_, index) => ({
+  x: `${(1.5 + index * 2.45).toFixed(2)}%`,
+  size: `${(0.5 + (index % 5) * 0.14).toFixed(2)}rem`,
+  duration: `${14 + (index % 7) * 2}s`,
+  delay: `${(-((index * 7) % 40) * 0.65).toFixed(2)}s`,
   drift: `${index % 2 === 0 ? 1.5 : -1.5}rem`,
 }))
 
