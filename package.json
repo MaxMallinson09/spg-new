@@ -22,7 +22,7 @@
     "vite-tsconfig-paths": "6.1.1"
   },
   "devDependencies": {
-    "@netlify/edge-functions": "2.11.1",
+    "@netlify/edge-functions": "5.0.0",
     "@tailwindcss/vite": "4.2.2",
     "@types/node": "22.20.1",
     "@types/react": "19.3.3",
