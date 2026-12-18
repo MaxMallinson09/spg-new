@@ -59,7 +59,9 @@ test('all ordered word pairs and both number positions are distinct and valid', 
   assert.equal(seen.size, words.length * (words.length - 1) * 2)
   // The requested three-digit format provides 1,000 numbers and three symbols.
   // Record the reduced keyspace explicitly; it no longer meets the old baseline.
-  assert.equal(seen.size * 1000 * 3, 49140000)
+  assert.equal(seen.size * 1000 * 3, 46992000)
+  assert.equal(allowedWords.has('green'), false)
+  assert.equal(allowedWords.has('flag'), false)
 })
 
 test('rejection sampling and leading zeros work with the number at the end', () => {

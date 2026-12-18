@@ -65,7 +65,7 @@ Implemented in `src/lib/passwords.ts`; UI in `src/components/PasswordGenerator.t
 
 ### Keyspace
 
-The current list has **91 words**. All **8,190 ordered distinct word pairs** are valid and yield unique strings in each layout. With 1,000 three-digit strings, two number positions and three symbols, this gives **49,140,000 combinations (~25.55 bits)**. The tests enumerate every pair and both positions to check for collisions. Recalculate whenever the vocabulary or format changes.
+The current list has **89 words**. All **7,832 ordered distinct word pairs** are valid and yield unique strings in each layout. With 1,000 three-digit strings, two number positions and three symbols, this gives **46,992,000 combinations (~25.49 bits)**. The tests enumerate every pair and both positions to check for collisions. Recalculate whenever the vocabulary or format changes.
 
 Max explicitly requested three digits and version 3.3.0. This reduces the proposed four-digit keyspace (491,400,000 combinations, ~28.87 bits) tenfold. It also falls below the preceding three-word release (137,493,000 combinations, ~27.03 bits). Document this usability/security tradeoff; do not claim that three digits preserve the previous strength. Advanced mode remains available for stronger random passwords.
 

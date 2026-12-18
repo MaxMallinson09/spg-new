@@ -6,9 +6,9 @@ A single-page password generator that produces simple, memorable, phone-friendly
 
 Click "New password" to generate either `Apple482book!` or `Applebook482!`: the number is randomly placed between the words or after both words, with the symbol always last. Only the first letter is capitalised. Leading zeros are preserved, so a number such as `042` has three digits.
 
-The curated 91-word vocabulary is unchanged. Small visual gaps separate both words, the number and symbol using the approved Atkinson Hyperlegible Mono font; these gaps are not space characters, and Copy uses the exact joined password.
+The curated 89-word vocabulary avoids ambiguous or awkward words. Small visual gaps separate both words, the number and symbol using the approved Atkinson Hyperlegible Mono font; these gaps are not space characters, and Copy uses the exact joined password.
 
-All choices use the browser's cryptographic RNG (`crypto.getRandomValues`) with rejection sampling. There are 91 × 90 distinct ordered word pairs, 1,000 number strings, two number positions and three symbols: **49,140,000 possible passwords (~25.55 bits)**. Three digits were explicitly requested for v3.3.0. This gives ten times fewer combinations than the proposed four-digit format (~28.87 bits), and fewer than the preceding three-word release (~27.03 bits). Advanced mode remains available for stronger random passwords, particularly for long-lived credentials.
+All choices use the browser's cryptographic RNG (`crypto.getRandomValues`) with rejection sampling. There are 89 × 88 distinct ordered word pairs, 1,000 number strings, two number positions and three symbols: **46,992,000 possible passwords (~25.49 bits)**. Three digits were explicitly requested for v3.3.0. This gives ten times fewer combinations than the proposed four-digit format (~28.87 bits), and fewer than the preceding three-word release (~27.03 bits). Advanced mode remains available for stronger random passwords, particularly for long-lived credentials.
 
 The site is private: every request passes through an Auth0 sign-in check before any page or script is served.
 
@@ -44,7 +44,7 @@ Version 3.3.1 updates vulnerable dependencies and hardens the Auth0 gate. See [t
 
 Run `pnpm test`, `pnpm build`, `pnpm exec tsc --noEmit` and `pnpm audit` when changing authentication or dependencies. Build before type-checking a fresh checkout so TanStack generates its route types. Install from the committed lockfile with `pnpm install --frozen-lockfile`.
 
-Simple mode has only about 25.55 bits of entropy and is unsuitable for passwords that must resist offline guessing. For long-term credentials, use Advanced mode at its 16-character default or longer. Temporary helpdesk passwords need short expiry, a required change at first sign-in and account-level protections enforced by the system receiving them; this generator cannot enforce those policies.
+Simple mode has only about 25.49 bits of entropy and is unsuitable for passwords that must resist offline guessing. For long-term credentials, use Advanced mode at its 16-character default or longer. Temporary helpdesk passwords need short expiry, a required change at first sign-in and account-level protections enforced by the system receiving them; this generator cannot enforce those policies.
 
 ## Christmas theme
 
