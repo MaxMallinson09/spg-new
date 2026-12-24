@@ -43,8 +43,8 @@ importers:
         version: 6.1.1(typescript@5.9.3)(vite@7.3.8(@types/node@22.20.1)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.12)(yaml@2.9.1))
     devDependencies:
       '@netlify/edge-functions':
-        specifier: 2.11.1
-        version: 2.11.1
+        specifier: 5.0.0
+        version: 5.0.0
       '@types/node':
         specifier: 22.20.1
         version: 22.20.1
@@ -331,8 +331,13 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@netlify/edge-functions@2.11.1':
-    resolution: {integrity: sha512-pyQOTZ8a+ge5lZlE+H/UAHyuqQqtL5gE0pXrHT9mOykr3YQqnkB2hZMtx12odatZ87gHg4EA+UPyMZUbLfnXvw==}
+  '@netlify/edge-functions@5.0.0':
+    resolution: {integrity: sha512-Wy+Au3f8lCA3z9GmTmJAKOLwgyw4uMzLAO2dt4JQ2MkIJwR0LZEGMUfePmS1FYicGk8SFqNRLT0n6gKXpBj3+A==}
+    engines: {node: '>=22.12.0'}
+
+  '@netlify/types@4.0.0':
+    resolution: {integrity: sha512-3bGJwWDkGCoPCO1n2o6cwVc9v6YDBXF+2u3VFyWjuWz3oayheeLvWCWjHcq+pURm3QoXwyv7crYO6veRbCPdQw==}
+    engines: {node: '>=22.12.0'}
 
   '@oozcitak/dom@2.0.2':
     resolution: {integrity: sha512-GjpKhkSYC3Mj4+lfwEyI1dqnsKTgwGy48ytZEhm4A/xnH/8z9M3ZVXKr/YGQi3uCLs1AEBS+x5T2JPiueEDW8w==}
@@ -1510,7 +1515,11 @@ snapshots:
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     optional: true
 
-  '@netlify/edge-functions@2.11.1': {}
+  '@netlify/edge-functions@5.0.0':
+    dependencies:
+      '@netlify/types': 4.0.0
+
+  '@netlify/types@4.0.0': {}
 
   '@oozcitak/dom@2.0.2':
     dependencies:
