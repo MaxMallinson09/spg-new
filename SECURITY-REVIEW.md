@@ -1,6 +1,6 @@
 # Security review
 
-## Update — 30 November 2026 (`v3.4.2` – `v3.5.0`)
+## Update — 24 December 2026 (`v3.4.2` – `v3.5.4`)
 
 Follow-up security hardening applied after `3.3.1`:
 
@@ -10,6 +10,7 @@ Follow-up security hardening applied after `3.3.1`:
 | PR #37 | Inline script CSP, HSTS, and OIDC replay protection | Remove `'unsafe-inline'` from `script-src` in `netlify.toml`, inject per-response CSP script nonces in `netlify/edge-functions/auth.ts`, add `Strict-Transport-Security: max-age=31536000; includeSubDomains`, and enforce OIDC `nonce` (`pb_nonce` cookie + `claims.nonce`). |
 | `3.4.3` | RNG failure safe-stop and avatar URL privacy | Explicitly check `crypto.getRandomValues` availability in `src/lib/passwords.ts`, clear any previous password and disable Copy in `PasswordGenerator.tsx` if RNG fails, restrict `/auth/me` avatar URLs to `https:`, and add `referrerPolicy="no-referrer"` on the avatar image. |
 | `3.5.0` | Vite dev-server RCE (`GHSA-p4f5-76q4-ffq7`), React version-range advisory (`CVE-2026-126187`), edge response headers, and CI checks | Upgrade `vite` to `7.3.8` and `react`/`react-dom` to `19.3.1`, apply HSTS/CSP/framing headers to all direct edge auth responses, strip stale `content-length`/`content-encoding` when rewriting HTML for CSP nonces, add a one-click **Clear clipboard** option, and add `.github/workflows/ci.yml` to run tests, build, type-check, and `pnpm audit` on every PR. |
+| `3.5.4` | `semver` ReDoS in range parsing (`CVE-2026-137201` / `GHSA-rfgr-cjwv-66j6`, Moderate; build-time transitive dependency via `@vitejs/plugin-react` → `@babel/core`) | Upgrade `semver` from `6.3.1` to `6.3.2` in `pnpm-lock.yaml`. Final `pnpm audit`: zero known vulnerabilities. |
 
 ---
 
